@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mold Tracking App</title>
+  
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='steelGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%23e2e8f0'/><stop offset='25%25' stop-color='%2394a3b8'/><stop offset='50%25' stop-color='%23ffffff'/><stop offset='75%25' stop-color='%2364748b'/><stop offset='100%25' stop-color='%23334155'/></linearGradient><linearGradient id='plateGrad' x1='0%25' y1='0%25' x2='0%25' y2='100%25'><stop offset='0%25' stop-color='%23ffffff'/><stop offset='30%25' stop-color='%23cbd5e1'/><stop offset='70%25' stop-color='%2364748b'/><stop offset='100%25' stop-color='%231e293b'/></linearGradient><linearGradient id='cavityGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%230f172a'/><stop offset='100%25' stop-color='%23334155'/></linearGradient><linearGradient id='pinGrad' x1='0%25' y1='0%25' x2='100%25' y2='0%25'><stop offset='0%25' stop-color='%23ffffff'/><stop offset='50%25' stop-color='%2338bdf8'/><stop offset='100%25' stop-color='%230284c7'/></linearGradient><filter id='dropShadow' x='-10%25' y='-10%25' width='130%25' height='130%25'><feDropShadow dx='0' dy='3' stdDeviation='3' flood-color='%23000' flood-opacity='0.4'/></filter></defs><rect width='100' height='100' rx='22' fill='%230f172a'/><g filter='url(%23dropShadow)'><rect x='15' y='18' width='70' height='64' rx='6' fill='url(%23steelGrad)' stroke='%23ffffff' stroke-width='1.5'/><rect x='19' y='22' width='62' height='56' rx='4' fill='url(%23plateGrad)'/><line x1='15' y1='50' x2='85' y2='50' stroke='%230f172a' stroke-width='2'/><rect x='28' y='29' width='18' height='15' rx='3' fill='url(%23cavityGrad)' stroke='%2338bdf8' stroke-width='1.5'/><rect x='54' y='29' width='18' height='15' rx='3' fill='url(%23cavityGrad)' stroke='%2338bdf8' stroke-width='1.5'/><rect x='28' y='56' width='18' height='15' rx='3' fill='url(%23cavityGrad)' stroke='%2338bdf8' stroke-width='1.5'/><rect x='54' y='56' width='18' height='15' rx='3' fill='url(%23cavityGrad)' stroke='%2338bdf8' stroke-width='1.5'/><circle cx='21' cy='24' r='2.5' fill='url(%23pinGrad)' stroke='%23000' stroke-width='0.5'/><circle cx='79' cy='24' r='2.5' fill='url(%23pinGrad)' stroke='%23000' stroke-width='0.5'/><circle cx='21' cy='76' r='2.5' fill='url(%23pinGrad)' stroke='%23000' stroke-width='0.5'/><circle cx='79' cy='76' r='2.5' fill='url(%23pinGrad)' stroke='%23000' stroke-width='0.5'/><rect x='48' y='46' width='4' height='8' fill='%23f59e0b'/></g></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230284c7'/><rect x='15' y='18' width='70' height='64' rx='6' fill='%2394a3b8' stroke='%23ffffff' stroke-width='1.5'/><line x1='15' y1='50' x2='85' y2='50' stroke='%230f172a' stroke-width='2'/><rect x='28' y='29' width='18' height='15' rx='3' fill='%230f172a' stroke='%2338bdf8' stroke-width='1.5'/><rect x='54' y='29' width='18' height='15' rx='3' fill='%230f172a' stroke='%2338bdf8' stroke-width='1.5'/></svg>">
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --primary-dark: #1e1b4b;
+      --primary: #312e81;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --dark-line: #94a3b8;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 50px; }
+
+    .app-header { background: var(--primary-dark); color: white; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .app-branding { display: flex; align-items: center; gap: 10px; }
+    .brand-icon-mold { width: 34px; height: 34px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+    .app-title { font-size: 1.15rem; font-weight: 700; }
+    .cache-status { font-size: 0.72rem; padding: 4px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #34d399; font-weight: 600; }
+
+    .nav-tabs { display: flex; background: var(--primary); justify-content: space-around; padding: 6px 8px; position: sticky; top: 0; z-index: 100; }
+    .tab-btn { background: transparent; border: none; color: #cbd5e1; padding: 8px 16px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border-radius: 8px; }
+    .tab-btn.active { background: #ffffff; color: var(--primary-dark); }
+
+    .container { max-width: 950px; margin: 16px auto; padding: 0 12px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .card { background: var(--card-bg); border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; border: 1px solid var(--border); }
+    .scanner-box { background: #0f172a; border-radius: 10px; overflow: hidden; margin-bottom: 12px; min-height: 200px; display: flex; justify-content: center; align-items: center; }
+    #reader { width: 100%; }
+
+    .btn-group { display: flex; gap: 8px; margin-bottom: 10px; }
+    .btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+    .btn-blue { background: #4f46e5; color: white; }
+    .btn-orange { background: #f97316; color: white; }
+    .btn-green { background: #10b981; color: white; width: 100%; font-size: 1rem; }
+    .btn-sync { background: #334155; color: white; padding: 6px 12px; font-size: 0.75rem; border-radius: 6px; border: none; cursor: pointer; }
+
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 6px; }
+    input, select { width: 100%; padding: 13px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 1rem; outline: none; }
+
+    .loc-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .btn-loc { padding: 7px 12px; background: #f1f5f9; border: 1px solid var(--border); border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+
+    .info-banner { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 10px 14px; border-radius: 6px; font-size: 0.82rem; color: #1e40af; margin-bottom: 14px; display: none; }
+
+    .dashboard-top, .bay-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .kpi-card { background: white; padding: 12px; border-radius: 8px; border: 1.5px solid var(--border); text-align: center; border-top: 4px solid var(--primary); cursor: pointer; transition: transform 0.1s; }
+    .kpi-card:active { transform: scale(0.96); }
+    .kpi-title { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-value { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+
+    .table-container { overflow-x: auto; max-height: 480px; border-radius: 8px; border: 1.5px solid var(--dark-line); position: relative; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.82rem; text-align: left; }
+    
+    th { background: #1e1b4b; color: #fde047; font-weight: 700; padding: 10px 6px; border-bottom: 2px solid var(--dark-line); border-right: 1.5px solid rgba(255, 255, 255, 0.2); position: sticky; top: 0; z-index: 10; text-align: center; vertical-align: middle; font-size: 0.78rem; }
+    
+    th.sticky-col { position: sticky; left: 0; z-index: 30; background: #1e1b4b !important; }
+    td.sticky-col { position: sticky; left: 0; z-index: 20; background: #ffffff !important; font-weight: 800; border-right: 2.5px solid #475569 !important; }
+
+    td { padding: 10px 6px; border-bottom: 1.5px solid var(--dark-line); border-right: 1.5px solid var(--dark-line); text-align: center; }
+
+    tr.row-running td { background-color: #6ee7b7 !important; color: #064e3b !important; font-weight: 700; } tr.row-running td.sticky-col { background-color: #6ee7b7 !important; }
+    tr.row-maint td { background-color: #fca5a5 !important; color: #7f1d1d !important; font-weight: 700; } tr.row-maint td.sticky-col { background-color: #fca5a5 !important; }
+    tr.row-overdue td { background-color: #ef4444 !important; color: #ffffff !important; font-weight: 800; border-left: 5px solid #7f1d1d !important; } tr.row-overdue td.sticky-col { background-color: #ef4444 !important; color: #ffffff !important; }
+
+    tr.row-b1 td { background-color: #93c5fd !important; color: #1e3a8a !important; font-weight: 700; } tr.row-b1 td.sticky-col { background-color: #93c5fd !important; }
+    tr.row-b2 td { background-color: #fcd34d !important; color: #78350f !important; font-weight: 700; } tr.row-b2 td.sticky-col { background-color: #fcd34d !important; }
+    tr.row-b3 td { background-color: #c4b5fd !important; color: #3b0764 !important; font-weight: 700; } tr.row-b3 td.sticky-col { background-color: #c4b5fd !important; }
+    tr.row-b4 td { background-color: #34d399 !important; color: #022c22 !important; font-weight: 700; } tr.row-b4 td.sticky-col { background-color: #34d399 !important; }
+    tr.row-b5 td { background-color: #22d3ee !important; color: #083344 !important; font-weight: 700; } tr.row-b5 td.sticky-col { background-color: #22d3ee !important; }
+    tr.row-b6 td { background-color: #f472b6 !important; color: #500724 !important; font-weight: 700; } tr.row-b6 td.sticky-col { background-color: #f472b6 !important; }
+
+    .badge { display: inline-block; padding: 4px 7px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; background: rgba(255, 255, 255, 0.6); color: #0f172a; border: 1px solid rgba(0, 0, 0, 0.2); }
+    .labels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 14px; }
+    .label-item { border: 1.5px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; background: white; }
+    .qr-holder { display: flex; justify-content: center; margin: 8px 0; }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="app-branding">
+      <svg class="brand-icon-mold" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="hdrSteel" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+          <linearGradient id="hdrCav" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
+        </defs>
+        <rect width="100" height="100" rx="18" fill="#0284c7"/>
+        <rect x="15" y="18" width="70" height="64" rx="6" fill="url(#hdrSteel)" stroke="#ffffff" stroke-width="1.5"/>
+        <line x1="15" y1="50" x2="85" y2="50" stroke="#0f172a" stroke-width="2"/>
+        <rect x="28" y="29" width="18" height="15" rx="3" fill="url(#hdrCav)" stroke="#38bdf8" stroke-width="1.5"/>
+        <rect x="54" y="29" width="18" height="15" rx="3" fill="url(#hdrCav)" stroke="#38bdf8" stroke-width="1.5"/>
+      </svg>
+      <div>
+        <div class="app-title">Mold Tracking</div>
+        <div id="liveStatusPill" class="cache-status">● Connecting...</div>
+      </div>
+    </div>
+    <button class="btn-sync" onclick="fetchAllDataFromSheet()">🔄 Sync</button>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('scanTab', this)">📷 Scan / Update</button>
+    <button class="tab-btn" onclick="switchTab('dashboardTab', this)">📊 Live Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('labelsTab', this)">🖨️ QR Labels</button>
+  </nav>
+
+  <div class="container">
+
+    <div id="scanTab" class="tab-content active">
+      <div class="card">
+        <div class="scanner-box"><div id="reader"></div></div>
+        <div class="btn-group">
+          <button class="btn btn-blue" onclick="startCamera()">📹 Start Camera</button>
+          <button class="btn btn-orange" onclick="stopCamera()">⏹ Stop Camera</button>
+        </div>
+        <input type="file" id="qrFileInput" accept="image/*" style="display:none" onchange="scanImage(this)">
+        <button class="btn btn-green" onclick="document.getElementById('qrFileInput').click()">📸 Snap QR Photo / Upload</button>
+      </div>
+
+      <div class="card">
+        <div class="form-group">
+          <label>MOLD ID *</label>
+          <input type="text" id="moldId" placeholder="e.g. AG-01" oninput="onMoldIdChange()" list="moldsList">
+          <datalist id="moldsList"></datalist>
+        </div>
+
+        <div id="moldInfoBanner" class="info-banner">
+          <div><strong>Current Location:</strong> <span id="curLocText">-</span></div>
+          <div><strong>Current Status:</strong> <span id="curStatusText">-</span></div>
+          <div><strong>Last Engineer:</strong> <span id="curEngText">-</span> (<span id="curTimeText">-</span>)</div>
+          <div style="margin-top: 4px; font-size: 0.75rem; color: #334155;">
+            <strong>Series:</strong> Q: <span id="curQText">-</span> | N: <span id="curNText">-</span> | Omega: <span id="curOmText">-</span>
+          </div>
+          <div style="margin-top: 8px; border-top: 1px dashed #93c5fd; padding-top: 6px;">
+            <strong>🕒 Last 5 Movements:</strong>
+            <div id="moldHistoryContainer" style="font-size: 0.75rem; color: #1e3a8a; margin-top: 4px;">-</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>STATUS *</label>
+          <select id="status" onchange="onStatusDropdownChange()">
+            <option value="Under Assembly">🔵 Under Assembly</option>
+            <option value="Idle - On Location Bay 2">🟡 Idle - On Location Bay 2</option>
+            <option value="Idle - On Location Bay 3">🟣 Idle - On Location Bay 3</option>
+            <option value="Idle - On Location Bay 4">🟢 Idle - On Location Bay 4</option>
+            <option value="Idle - On Location Bay 5">🔷 Idle - On Location Bay 5</option>
+            <option value="Idle - On Location Bay 6">🌸 Idle - On Location Bay 6</option>
+            <option value="Running On Machine">🟢 Running On Machine</option>
+            <option value="Under Maintenance">🔴 Under Maintenance</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>TARGET LOCATION / POLE / BAY *</label>
+          <input type="text" id="location" value="ASSEMBLY AREA" placeholder="e.g. D10, ASSEMBLY AREA, Bay 2">
+          <div class="loc-btns">
+            <span class="btn-loc" onclick="setLoc('ASSEMBLY AREA')">Assembly Area</span>
+            <span class="btn-loc" onclick="setLoc('Bay 1')">Bay 1</span>
+            <span class="btn-loc" onclick="setLoc('Bay 2')">Bay 2</span>
+            <span class="btn-loc" onclick="setLoc('Bay 3')">Bay 3</span>
+            <span class="btn-loc" onclick="setLoc('Bay 4')">Bay 4</span>
+            <span class="btn-loc" onclick="setLoc('Bay 5')">Bay 5</span>
+            <span class="btn-loc" onclick="setLoc('Bay 6')">Bay 6</span>
+            <span class="btn-loc" onclick="setLoc('MAINTENANCE ROOM')">Maintenance Room</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>RO ENGINEER NAME *</label>
+          <input type="text" id="engineerName" placeholder="Enter Engineer Name">
+        </div>
+
+        <button id="btnSubmit" class="btn btn-green" onclick="submitToSheet()">💾 Save to Google Sheet</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboardTab" class="tab-content">
+      <div class="dashboard-top">
+        <div class="kpi-card" style="border-top-color: #3b82f6;" onclick="filterByCard('TOTAL')"><div class="kpi-title">TOTAL MOLDS</div><div class="kpi-value" id="kpiTotal">0</div></div>
+        <div class="kpi-card" style="border-top-color: #059669;" onclick="filterByCard('RUNNING')"><div class="kpi-title">RUNNING</div><div class="kpi-value" id="kpiRunning">0</div></div>
+        <div class="kpi-card" style="border-top-color: #dc2626;" onclick="filterByCard('MAINT.')"><div class="kpi-title">MAINT.</div><div class="kpi-value" id="kpiMaint">0</div></div>
+      </div>
+
+      <div class="bay-kpi-grid">
+        <div class="kpi-card" style="border-top-color: #2563eb;" onclick="filterByCard('Bay 1')"><div class="kpi-title">ASSEMBLY / B1</div><div class="kpi-value" id="kpiB1">0</div></div>
+        <div class="kpi-card" style="border-top-color: #d97706;" onclick="filterByCard('Bay 2')"><div class="kpi-title">IDLE B2</div><div class="kpi-value" id="kpiB2">0</div></div>
+        <div class="kpi-card" style="border-top-color: #7c3aed;" onclick="filterByCard('Bay 3')"><div class="kpi-title">IDLE B3</div><div class="kpi-value" id="kpiB3">0</div></div>
+        <div class="kpi-card" style="border-top-color: #059669;" onclick="filterByCard('Bay 4')"><div class="kpi-title">IDLE B4</div><div class="kpi-value" id="kpiB4">0</div></div>
+        <div class="kpi-card" style="border-top-color: #0891b2;" onclick="filterByCard('Bay 5')"><div class="kpi-title">IDLE B5</div><div class="kpi-value" id="kpiB5">0</div></div>
+        <div class="kpi-card" style="border-top-color: #db2777;" onclick="filterByCard('Bay 6')"><div class="kpi-title">IDLE B6</div><div class="kpi-value" id="kpiB6">0</div></div>
+      </div>
+
+      <div class="card">
+        <div style="margin-bottom: 12px; display: flex; gap: 8px;">
+          <input type="text" id="dashSearch" placeholder="🔍 Search: 110, 30, AG-01, Assembly, Bay 2, Engineer..." oninput="renderDashboardTable()" style="border: 2px solid #312e81; font-weight: 600; flex: 1;">
+          <button class="btn btn-blue" onclick="clearDashboardFilter()" style="flex: unset; padding: 0 14px; font-size: 0.8rem;">Reset Filter</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th class="sticky-col" style="min-width: 70px;">Mold<br>ID</th>
+                <th style="min-width: 75px;">Suitable for<br>Q-series</th>
+                <th style="min-width: 75px;">Suitable for<br>N-series</th>
+                <th style="min-width: 85px;">Suitable for<br>Omega/Hyd</th>
+                <th style="min-width: 65px;">Location</th>
+                <th style="min-width: 100px;">Status</th>
+                <th style="min-width: 80px;">RO<br>Engineer</th>
+                <th style="min-width: 50px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="dashTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- LABELS -->
+    <div id="labelsTab" class="tab-content">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>🖨️ QR Labels</h3>
+          <button class="btn btn-blue" style="flex:unset; padding:8px 16px;" onclick="window.print()">Print Labels</button>
+        </div>
+        <div class="labels-grid" id="labelGrid"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- History Modal -->
+  <div id="historyModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(15,23,42,0.7); z-index:999; justify-content:center; align-items:center; padding:14px;">
+    <div style="background:#fff; border-radius:12px; max-width:440px; width:100%; padding:18px; border:2px solid #312e81;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #cbd5e1; padding-bottom:8px; margin-bottom:10px;">
+        <h3 id="modalMoldTitle" style="font-size:1.1rem; color:#1e1b4b; font-weight:800;">Mold History</h3>
+        <button onclick="closeHistoryModal()" style="background:#f1f5f9; border:none; font-size:1.2rem; width:30px; height:30px; border-radius:6px; cursor:pointer;">&times;</button>
+      </div>
+      <div id="modalHistoryList"></div>
+      <button class="btn btn-blue" onclick="closeHistoryModal()" style="margin-top:14px; width:100%;">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx9JneIEA3Xlk_CTOAvZXLaSHDXLOJ4WudlIS_0MVC-IDvhKmkP961NbP77rQGa2ebGgg/exec";
+
+    let globalMolds = [];
+    let currentFilter = '';
+
+    function setupDatalist() {
+      const dl = document.getElementById("moldsList");
+      dl.innerHTML = "";
+      globalMolds.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m.moldId;
+        dl.appendChild(opt);
+      });
+    }
+
+    function onStatusDropdownChange() {
+      const stat = document.getElementById("status").value;
+      const locInput = document.getElementById("location");
+
+      if (stat.includes("Under Assembly")) setLoc("ASSEMBLY AREA");
+      else if (stat.includes("Bay 1")) setLoc("Bay 1");
+      else if (stat.includes("Bay 2")) setLoc("Bay 2");
+      else if (stat.includes("Bay 3")) setLoc("Bay 3");
+      else if (stat.includes("Bay 4")) setLoc("Bay 4");
+      else if (stat.includes("Bay 5")) setLoc("Bay 5");
+      else if (stat.includes("Bay 6")) setLoc("Bay 6");
+      else if (stat.includes("Under Maintenance")) setLoc("MAINTENANCE ROOM");
+      else if (stat.includes("Running On Machine")) {
+        locInput.value = "";
+        locInput.placeholder = "e.g. D10, E12, C08";
+        locInput.focus();
+      }
+    }
+
+    async function fetchAllDataFromSheet() {
+      const pill = document.getElementById("liveStatusPill");
+      pill.innerText = "⏳ Connecting to Sheet...";
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+        const res = await fetch(SCRIPT_URL, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        const data = await res.json();
+        if (data.status === "success" && data.data && data.data.length > 0) {
+          globalMolds = data.data;
+          localStorage.setItem("global_molds_data", JSON.stringify(globalMolds));
+          pill.innerText = "● Online & Synced";
+          renderDashboardTable();
+          setupDatalist();
+          onMoldIdChange();
+        }
+      } catch (err) {
+        pill.innerText = "● Online Mode (Using Local Data)";
+        const cached = localStorage.getItem("global_molds_data");
+        if (cached) {
+          globalMolds = JSON.parse(cached);
+          renderDashboardTable();
+          setupDatalist();
+        }
+      }
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+
+      if (tabId === 'dashboardTab') renderDashboardTable();
+      if (tabId === 'labelsTab') generateLabels();
+    }
+
+    function setLoc(val) {
+      const locInput = document.getElementById('location');
+      locInput.value = val;
+    }
+
+    function filterByCard(val) {
+      currentFilter = val;
+      document.getElementById("dashSearch").value = "";
+      renderDashboardTable();
+    }
+
+    function clearDashboardFilter() {
+      currentFilter = '';
+      document.getElementById("dashSearch").value = "";
+      renderDashboardTable();
+    }
+
+    function onMoldIdChange() {
+      const val = document.getElementById("moldId").value.trim().toUpperCase().replace(/\s+/g, '-');
+      if (!val) {
+        document.getElementById("moldInfoBanner").style.display = "none";
+        return;
+      }
+
+      const matched = globalMolds.find(m => 
+        m.moldId.toUpperCase() === val || 
+        m.moldId.toUpperCase().replace(/[\s-_]/g, '') === val.replace(/[\s-_]/g, '')
+      );
+
+      if (matched) {
+        document.getElementById("moldInfoBanner").style.display = "block";
+        document.getElementById("curLocText").innerText = matched.location || "Not Set";
+        document.getElementById("curStatusText").innerText = matched.status || "Not Set";
+        document.getElementById("curEngText").innerText = matched.engineerName || "None";
+        document.getElementById("curTimeText").innerText = matched.lastUpdated || "-";
+        
+        document.getElementById("curQText").innerText = matched.qSeries || "-";
+        document.getElementById("curNText").innerText = matched.nSeries || "-";
+        document.getElementById("curOmText").innerText = matched.omegaHyd || "-";
+
+        document.getElementById("location").value = matched.location || "ASSEMBLY AREA";
+        
+        const select = document.getElementById("status");
+        if (matched.status) {
+          const currentStatNorm = matched.status.toUpperCase().replace(/[^A-Z0-9]/g, '');
+          let matchedIndex = -1;
+          for (let i = 0; i < select.options.length; i++) {
+            const optValNorm = select.options[i].value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (optValNorm.includes(currentStatNorm) || currentStatNorm.includes(optValNorm)) {
+              matchedIndex = i;
+              break;
+            }
+          }
+          if (matchedIndex !== -1) {
+            select.selectedIndex = matchedIndex;
+          }
+        }
+
+        if (matched.engineerName && matched.engineerName !== "-") {
+          document.getElementById("engineerName").value = matched.engineerName;
+        }
+
+        renderBannerHistory(matched);
+      } else {
+        document.getElementById("moldInfoBanner").style.display = "none";
+      }
+    }
+
+    function renderBannerHistory(m) {
+      const cont = document.getElementById("moldHistoryContainer");
+      const hist = m.history || [];
+      if (hist.length === 0) {
+        cont.innerHTML = "No past history recorded yet.";
+      } else {
+        cont.innerHTML = hist.map((h, i) => `<div>#${i+1}. 📍 <b>${h.location}</b> | 👤 ${h.engineer} | 🕒 ${h.timestamp}</div>`).join('');
+      }
+    }
+
+    function isOverdue(lastUpdatedStr) {
+      if (!lastUpdatedStr || lastUpdatedStr === "-") return false;
+      try {
+        let parts = lastUpdatedStr.split(',')[0].trim().split('/');
+        if (parts.length !== 3) parts = lastUpdatedStr.split(' ')[0].split('-');
+        if (parts.length !== 3) return false;
+
+        let day, month, year;
+        if (parts[0].length === 4) {
+          year = parseInt(parts[0]); month = parseInt(parts[1]) - 1; day = parseInt(parts[2]);
+        } else {
+          day = parseInt(parts[0]); month = parseInt(parts[1]) - 1; year = parseInt(parts[2]);
+        }
+
+        const lastDate = new Date(year, month, day);
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        lastDate.setHours(0,0,0,0);
+
+        const diffTime = today - lastDate;
+        const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+        return diffDays > 10;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function submitToSheet() {
+      let rawId = document.getElementById('moldId').value.trim().toUpperCase();
+      let moldId = rawId.replace(/\s+/g, '-');
+      if (!moldId.includes('-') && moldId.startsWith('AG')) {
+        moldId = moldId.replace('AG', 'AG-');
+      }
+
+      const status = document.getElementById('status').value;
+      const location = document.getElementById('location').value.trim();
+      const engineerName = document.getElementById('engineerName').value.trim();
+      const btn = document.getElementById('btnSubmit');
+
+      if (!moldId) { alert("Please enter Mold ID"); return; }
+      if (!engineerName) { alert("Please enter RO Engineer Name"); return; }
+      if (!location) { alert("Please enter Target Location"); return; }
+
+      const timeStr = new Date().toLocaleString('en-GB');
+      const idx = globalMolds.findIndex(m => m.moldId.toUpperCase() === moldId.toUpperCase());
+      if (idx !== -1) {
+        globalMolds[idx].status = status;
+        globalMolds[idx].location = location;
+        globalMolds[idx].engineerName = engineerName;
+        globalMolds[idx].lastUpdated = timeStr;
+
+        if (!globalMolds[idx].history) globalMolds[idx].history = [];
+        globalMolds[idx].history.unshift({ location, engineer: engineerName, status, timestamp: timeStr });
+        if (globalMolds[idx].history.length > 5) globalMolds[idx].history = globalMolds[idx].history.slice(0, 5);
+      }
+      localStorage.setItem("global_molds_data", JSON.stringify(globalMolds));
+      renderDashboardTable();
+      onMoldIdChange();
+
+      if (btn) {
+        btn.innerText = "✓ Saved Successfully!";
+        btn.style.background = "#059669";
+        setTimeout(() => {
+          btn.innerText = "💾 Save to Google Sheet";
+          btn.style.background = "#10b981";
+        }, 2000);
+      }
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ moldId, status, location, engineerName })
+      }).catch(err => {});
+    }
+
+    let html5QrCode;
+    function startCamera() {
+      html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 200, height: 200 } },
+        (decodedText) => {
+          document.getElementById('moldId').value = decodedText.trim();
+          onMoldIdChange();
+          stopCamera();
+        },
+        (error) => {}
+      ).catch(err => alert("Camera permission error: " + err));
+    }
+
+    function stopCamera() {
+      if (html5QrCode) {
+        html5QrCode.stop().then(() => {
+          document.getElementById("reader").innerHTML = "";
+        }).catch(err => {});
+      }
+    }
+
+    function scanImage(input) {
+      if (!input.files || input.files.length === 0) return;
+      const file = input.files[0];
+      const qrScanner = new Html5Qrcode("reader");
+      qrScanner.scanFile(file, true)
+        .then(decodedText => {
+          document.getElementById('moldId').value = decodedText.trim();
+          onMoldIdChange();
+        })
+        .catch(err => alert("QR not detected."));
+    }
+
+    function renderDashboardTable() {
+      const tbody = document.getElementById("dashTableBody");
+      const textQuery = (document.getElementById("dashSearch") ? document.getElementById("dashSearch").value : "").toLowerCase().trim();
+      tbody.innerHTML = "";
+
+      let run = 0, maint = 0;
+      let b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+
+      globalMolds.forEach(m => {
+        const stat = (m.status || "").toUpperCase();
+        const loc = (m.location || "").toLowerCase();
+
+        let rowClass = "row-idle";
+
+        if (stat.includes("RUNNING") && isOverdue(m.lastUpdated)) {
+          run++;
+          rowClass = "row-overdue";
+        } else if (stat.includes("RUNNING")) {
+          run++;
+          rowClass = "row-running";
+        } else if (stat.includes("MAINTENANCE")) {
+          maint++;
+          rowClass = "row-maint";
+        } else {
+          if (stat.includes("UNDER ASSEMBLY") || loc.includes('bay 1') || loc.includes('assembly')) { b1++; rowClass = "row-b1"; }
+          else if (loc.includes('bay 2')) { b2++; rowClass = "row-b2"; }
+          else if (loc.includes('bay 3')) { b3++; rowClass = "row-b3"; }
+          else if (loc.includes('bay 4')) { b4++; rowClass = "row-b4"; }
+          else if (loc.includes('bay 5')) { b5++; rowClass = "row-b5"; }
+          else if (loc.includes('bay 6')) { b6++; rowClass = "row-b6"; }
+        }
+
+        let matchesCard = true;
+        if (currentFilter === 'RUNNING') {
+          matchesCard = stat.includes("RUNNING");
+        } else if (currentFilter === 'MAINT.') {
+          matchesCard = stat.includes("MAINTENANCE");
+        } else if (currentFilter === 'Bay 1') {
+          matchesCard = (stat.includes("UNDER ASSEMBLY") || loc.includes('bay 1') || loc.includes('assembly')) && !stat.includes("RUNNING") && !stat.includes("MAINTENANCE");
+        } else if (currentFilter.startsWith('Bay')) {
+          matchesCard = loc.includes(currentFilter.toLowerCase()) && !stat.includes("RUNNING") && !stat.includes("MAINTENANCE");
+        }
+
+        const moldStr = String(m.moldId || "").toLowerCase();
+        const locStr = String(m.location || "").toLowerCase();
+        const statStr = String(m.status || "").toLowerCase();
+        const engStr = String(m.engineerName || "").toLowerCase();
+        const qStr = String(m.qSeries || "").toLowerCase();
+        const nStr = String(m.nSeries || "").toLowerCase();
+        const omStr = String(m.omegaHyd || "").toLowerCase();
+
+        const matchesSearch = !textQuery || 
+                            moldStr.includes(textQuery) || 
+                            locStr.includes(textQuery) || 
+                            statStr.includes(textQuery) ||
+                            engStr.includes(textQuery) ||
+                            qStr.includes(textQuery) ||
+                            nStr.includes(textQuery) ||
+                            omStr.includes(textQuery);
+
+        if (matchesCard && matchesSearch) {
+          const histCount = (m.history || []).length;
+          const tr = document.createElement("tr");
+          tr.className = rowClass;
+          tr.innerHTML = `
+            <td class="sticky-col"><strong>${m.moldId}</strong></td>
+            <td><span class="badge">${m.qSeries || "-"}</span></td>
+            <td><span class="badge">${m.nSeries || "-"}</span></td>
+            <td><span class="badge">${m.omegaHyd || "-"}</span></td>
+            <td>${m.location}</td>
+            <td>${m.status}</td>
+            <td>${m.engineerName || "-"}</td>
+            <td>
+              <div style="display:flex; gap:3px; justify-content:center;">
+                <button class="btn btn-blue" style="padding:4px 6px; font-size:0.7rem;" onclick="quickEdit('${m.moldId}')">Edit</button>
+                <button class="btn btn-orange" style="padding:4px 6px; font-size:0.7rem;" onclick="openHistoryModal('${m.moldId}')">🕒 ${histCount}</button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        }
+      });
+
+      document.getElementById("kpiTotal").innerText = globalMolds.length;
+      document.getElementById("kpiRunning").innerText = run;
+      document.getElementById("kpiMaint").innerText = maint;
+
+      document.getElementById("kpiB1").innerText = b1;
+      document.getElementById("kpiB2").innerText = b2;
+      document.getElementById("kpiB3").innerText = b3;
+      document.getElementById("kpiB4").innerText = b4;
+      document.getElementById("kpiB5").innerText = b5;
+      document.getElementById("kpiB6").innerText = b6;
+    }
+
+    function quickEdit(id) {
+      switchTab('scanTab', document.querySelectorAll('.tab-btn')[0]);
+      document.getElementById("moldId").value = id;
+      onMoldIdChange();
+    }
+
+    function openHistoryModal(id) {
+      const matched = globalMolds.find(m => m.moldId.toUpperCase() === id.toUpperCase());
+      if (!matched) return;
+      document.getElementById("modalMoldTitle").innerText = "Mold " + matched.moldId + " History";
+      const list = document.getElementById("modalHistoryList");
+      const hist = matched.history || [];
+      if (hist.length === 0) {
+        list.innerHTML = "<div style='color:#64748b; font-size:0.8rem; text-align:center;'>No movement history logged yet.</div>";
+      } else {
+        list.innerHTML = hist.map((h, i) => `
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #312e81; border-radius:6px; padding:8px; margin-bottom:6px; font-size:0.78rem;">
+            <strong>#${i+1}. Location: ${h.location}</strong><br>
+            <span style="color:#3730a3;">Status: ${h.status}</span><br>
+            <span style="color:#475569;">👤 Engineer: <b>${h.engineer}</b> | 🕒 ${h.timestamp}</span>
+          </div>
+        `).join('');
+      }
+      document.getElementById("historyModal").style.display = "flex";
+    }
+
+    function closeHistoryModal() {
+      document.getElementById("historyModal").style.display = "none";
+    }
+
+    let labelsDone = false;
+    function generateLabels() {
+      if (labelsDone) return;
+      const grid = document.getElementById("labelGrid");
+      grid.innerHTML = "";
+
+      globalMolds.forEach(m => {
+        const div = document.createElement("div");
+        div.className = "label-item";
+        const cleanId = m.moldId.replace(/[^a-zA-Z0-9]/g, '_');
+        div.innerHTML = `<strong>${m.moldId}</strong><div id="qr_${cleanId}" class="qr-holder"></div><small>${m.location}</small>`;
+        grid.appendChild(div);
+
+        new QRCode(document.getElementById(`qr_${cleanId}`), {
+          text: m.moldId,
+          width: 90,
+          height: 90
+        });
+      });
+      labelsDone = true;
+    }
+
+    const cached = localStorage.getItem("global_molds_data");
+    if (cached) {
+      globalMolds = JSON.parse(cached);
+      renderDashboardTable();
+      setupDatalist();
+    }
+
+    fetchAllDataFromSheet();
+  </script>
+</body>
+</html>
